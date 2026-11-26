@@ -205,13 +205,13 @@ fn reading_age(device:&Device)->Option<String> {
     let reading=device.reading.as_ref()?;
     let secs=match reading.source {
         BatterySource::Windows=>reading.observed.saturating_duration_since(reading.value_since).as_secs(),
-        BatterySource::Gatt=>reading.observed.elapsed().as_secs(),
+        BatterySource::Gatt | BatterySource::RapooReceiver=>reading.observed.elapsed().as_secs(),
     };
     let age=duration_text(secs);
     Some(match reading.source {
         BatterySource::Windows if secs==0=>"刚读到".into(),
         BatterySource::Windows=>format!("读数已保持 {age}"),
-        BatterySource::Gatt=>format!("{age}前读取"),
+        BatterySource::Gatt | BatterySource::RapooReceiver=>format!("{age}前读取"),
     })
 }
 
