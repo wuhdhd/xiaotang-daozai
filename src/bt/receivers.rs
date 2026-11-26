@@ -146,6 +146,7 @@ pub(super) fn run(
     let notification = Notification::register(events.clone());
     // 接口事件可能先于设备树更新。轻量的 USB 枚举为先到的通知和注册失败兜底。
     let scan_interval = Duration::from_secs(if notification.is_some() { 2 } else { 1 });
+    let mut rapoo = super::rapoo::Monitor::default();
     run_scans(
         tx,
         stop,
@@ -154,6 +155,11 @@ pub(super) fn run(
         changes,
         scan_interval,
         present_usb_instances,
+        |pack, usb| {
+            let mut devices = receiver_snapshot(pack, usb);
+            rapoo.append_devices(usb, &mut devices);
+            devices
+        },
     );
 }
 
@@ -165,6 +171,7 @@ fn run_scans(
     changes: mpsc::Receiver<()>,
     scan_interval: Duration,
     scan: impl Fn() -> Option<Vec<String>>,
+    mut snapshot: impl FnMut(Option<&Package>, &[String]) -> Vec<Device>,
 ) {
     let mut active = store.package();
     let mut next_scan = Instant::now();
@@ -185,7 +192,7 @@ fn run_scans(
             // 启停和更新按最新识别表重算，刚好枚举失败时也能移除已停用的扩展项。
             latest = instances
                 .as_ref()
-                .map(|ids| receiver_snapshot(active.as_deref(), ids));
+                .map(|ids| snapshot(active.as_deref(), ids));
             next_scan = Instant::now() + scan_interval;
         }
         if latest != published {
@@ -270,6 +277,7 @@ mod tests {
                             .to_vec()
                         })
                     },
+                    |pack, ids| receiver_snapshot(pack, ids),
                 );
             });
 
