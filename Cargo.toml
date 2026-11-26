@@ -128,7 +128,7 @@ windows = { version = "0.58", features = [
   "Win32_System_Ole", "Win32_UI_Shell_Common", "Networking_Connectivity",
   "Win32_Devices_DeviceAndDriverInstallation",
   "Win32_Devices_Properties",
-  "Win32_Devices_Bluetooth",
+  "Win32_Devices_Bluetooth", "Win32_Devices_HumanInterfaceDevice", "Win32_System_IO",
   "Devices_Bluetooth", "Devices_Enumeration", "Devices_Bluetooth_GenericAttributeProfile",
 ] }
 windows-sys = { version = "0.61", features = ["Win32_Security", "Win32_System_EventLog", "Win32_System_ProcessStatus"] }
